@@ -1,20 +1,152 @@
-<ion-header [translucent]="true">
+<!-- home.page.html -->
+<ion-header class="custom-header">
   <ion-toolbar>
-    <ion-title>
-      Blank
+    <ion-title class="ion-text-center header-title">
+      <div class="logo-container">
+        <ion-icon name="videocam" class="logo-icon"></ion-icon>
+        <span>MediaDrop</span>
+      </div>
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="theme-toggle" (click)="toggleTheme()" aria-label="Cambiar tema">
+        <ion-icon [name]="isDarkMode ? 'sunny' : 'moon'" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding main-content">
+  <!-- Toast para notificaciones -->
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    [color]="toastColor"
+    (didDismiss)="toastMessage = ''"
+    position="top">
+  </ion-toast>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div class="card">
+    <div class="form-container">
+      <!-- Selector de Plataforma -->
+      <ion-item class="select-item">
+        <ion-label>Plataforma</ion-label>
+        <ion-select [(ngModel)]="platform" interface="action-sheet" (ionChange)="onPlatformChange()">
+          <ion-select-option value="youtube">
+            <ion-icon name="logo-youtube"></ion-icon>
+            YouTube
+          </ion-select-option>
+          <ion-select-option value="instagram">
+            <ion-icon name="logo-instagram"></ion-icon>
+            Instagram
+          </ion-select-option>
+          <ion-select-option value="twitch">
+            <ion-icon name="logo-twitch"></ion-icon>
+            Twitch
+          </ion-select-option>
+          <ion-select-option value="facebook">
+            <ion-icon name="logo-facebook"></ion-icon>
+            Facebook
+          </ion-select-option>
+          <ion-select-option value="tiktok">
+            <ion-icon name="logo-tiktok"></ion-icon>
+            TikTok
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Campo de URL -->
+      <ion-item class="input-item" [ngClass]="'platform-' + platform">
+        <ion-icon [name]="
+          platform === 'youtube' ? 'logo-youtube' :
+          platform === 'instagram' ? 'logo-instagram' :
+          platform === 'facebook' ? 'logo-facebook' :
+          platform === 'tiktok' ? 'logo-tiktok' :
+          'logo-twitch'"
+                 slot="start" class="input-icon"></ion-icon>
+        <ion-label position="floating">URL del video</ion-label>
+        <ion-input
+          [(ngModel)]="videoUrl"
+          [placeholder]="getUrlPlaceholder()"
+          clearInput
+          [class.invalid]="videoUrl && !isValidURL(videoUrl)">
+        </ion-input>
+      </ion-item>
+      <div *ngIf="videoUrl && !isValidURL(videoUrl)" class="error-message">
+        URL no válida para {{ platform | titlecase }}
+      </div>
+
+      <!-- Selección de formato y calidad -->
+      <div class="select-grid">
+        <!-- Formato (solo YouTube) -->
+        <ion-item class="select-item" *ngIf="platform === 'youtube'">
+          <ion-label>Formato</ion-label>
+          <ion-select [(ngModel)]="format" interface="action-sheet"
+                     (ionChange)="quality = format === 'mp4' ? '360' : '128'">
+            <ion-select-option value="mp4">
+              <ion-icon name="film"></ion-icon>
+              Video (MP4)
+            </ion-select-option>
+            <ion-select-option value="mp3">
+              <ion-icon name="musical-notes"></ion-icon>
+              Audio (MP3)
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Calidad -->
+        <ion-item class="select-item">
+          <ion-label>Calidad</ion-label>
+          <ion-select [(ngModel)]="quality" interface="action-sheet">
+            <!-- YouTube Video -->
+            <ng-container *ngIf="platform === 'youtube' && format === 'mp4'">
+              <ion-select-option *ngFor="let q of videoQualities" [value]="q">
+                <ion-icon name="high-definition"></ion-icon>
+                {{ q }}p
+              </ion-select-option>
+            </ng-container>
+
+            <!-- YouTube Audio -->
+            <ng-container *ngIf="platform === 'youtube' && format === 'mp3'">
+              <ion-select-option *ngFor="let q of audioQualities" [value]="q">
+                <ion-icon name="volume-medium"></ion-icon>
+                {{ q }} kbps
+              </ion-select-option>
+            </ng-container>
+
+            <!-- Otras plataformas -->
+            <ng-container *ngIf="platform !== 'youtube'">
+              <ion-select-option value="best">
+                <ion-icon name="star"></ion-icon>
+                Mejor calidad disponible
+              </ion-select-option>
+            </ng-container>
+          </ion-select>
+        </ion-item>
+      </div>
+
+      <!-- Botón de descarga -->
+      <ion-button expand="block" class="download-btn"
+                 [disabled]="downloading || !isValidURL(videoUrl)"
+                 (click)="descargar()">
+        <div class="button-content">
+          <ion-icon [name]="downloading ? 'cloud-download-outline' : 'cloud-download'"
+                   slot="start" class="download-icon"></ion-icon>
+          <span>{{ downloading ? 'Descargando...' : 'Descargar Ahora' }}</span>
+          <div class="hover-effect"></div>
+        </div>
+      </ion-button>
+
+      <!-- Barra de progreso -->
+      <div *ngIf="downloading" class="progress-section">
+        <div class="progress-labels">
+          <span class="progress-status">Progreso de descarga</span>
+          <span class="progress-percent">{{ downloadProgress }}%</span>
+        </div>
+        <ion-progress-bar [value]="downloadProgress / 100"
+                         class="progress-bar"
+                         [ngClass]="'progress-' + platform"></ion-progress-bar>
+      </div>
+    </div>
   </div>
 </ion-content>
