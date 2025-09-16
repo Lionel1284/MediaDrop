@@ -37,9 +37,9 @@ export class HomePage {
 
   onPlatformChange(): void {
     this.videoUrl = '';
-    const nonYoutubePlatforms = ['instagram', 'twitch', 'facebook', 'tiktok'];
-    this.format = nonYoutubePlatforms.includes(this.platform) ? 'mp4' : this.format;
-    this.quality = nonYoutubePlatforms.includes(this.platform) ? 'best' : '360';
+    const nonYoutube = ['instagram', 'twitch', 'facebook', 'tiktok'];
+    this.format = nonYoutube.includes(this.platform) ? 'mp4' : 'mp4';
+    this.quality = nonYoutube.includes(this.platform) ? 'best' : '360';
   }
 
   getUrlPlaceholder(): string {
@@ -54,11 +54,12 @@ export class HomePage {
   }
 
   isValidURL(url: string): boolean {
-    return this.platformPatterns[this.platform].test(url);
+    const pattern = this.platformPatterns[this.platform];
+    return pattern ? pattern.test(url) : false;
   }
 
   descargar(): void {
-    if (!this.videoUrl || !this.isValidURL(this.videoUrl)) {
+    if (!this.isValidURL(this.videoUrl)) {
       this.showToast('URL inválida para la plataforma seleccionada', 'warning');
       return;
     }
@@ -82,7 +83,11 @@ export class HomePage {
     ).subscribe({
       next: (event) => this.handleDownloadEvent(event),
       error: (err) => this.handleDownloadError(err),
-      complete: () => this.showToast('Descarga completada', 'success')
+      complete: () => {
+        if (!this.downloading) return;
+        this.showToast('Descarga completada', 'success');
+        this.resetState();
+      }
     });
   }
 
@@ -90,62 +95,53 @@ export class HomePage {
     if (event.type === HttpEventType.DownloadProgress && event.total) {
       this.downloadProgress = Math.round((event.loaded / event.total) * 100);
     } else if (event.type === HttpEventType.Response) {
-      this.handleDownloadResponse(event);
+      this.saveFile(event);
     }
   }
 
-  private handleDownloadResponse(event: any): void {
+  private saveFile(event: any): void {
     const header = event.headers.get('Content-Disposition');
-    let filename = this.generateFilename(header);
-
+    const filename = this.extractFilename(header);
     saveAs(new Blob([event.body], { type: event.body.type }), filename);
     this.resetState();
   }
 
-  private generateFilename(header: string | null): string {
+  private extractFilename(header: string | null): string {
     let filename = 'video_descarga';
-
     if (header) {
-      const filenameMatch = header.match(/filename\*?=([^;]+)/i);
-      if (filenameMatch && filenameMatch[1]) {
-        filename = decodeURIComponent(filenameMatch[1].replace(/UTF-8''/i, ''));
+      const match = header.match(/filename\*?=([^;]+)/i);
+      if (match && match[1]) {
+        filename = decodeURIComponent(match[1].replace(/UTF-8''/i, ''));
       }
     }
-
-    const extension = this.platform === 'youtube' ? this.format : 'mp4';
-    return filename.endsWith(`.${extension}`) ? filename : `${filename}.${extension}`;
+    const ext = this.platform === 'youtube' ? this.format : 'mp4';
+    return filename.endsWith(`.${ext}`) ? filename : `${filename}.${ext}`;
   }
 
   private handleDownloadError(error: any): void {
-    let errorMessage = 'Error desconocido';
-
+    let msg = 'Error desconocido';
     if (error.name === 'TimeoutError') {
-      errorMessage = 'Tiempo de espera agotado';
+      msg = 'Tiempo de espera agotado';
     } else if (error.error instanceof ProgressEvent) {
-      errorMessage = 'Error de conexión con el servidor';
-    } else {
-      errorMessage = error.error?.error || error.message;
+      msg = 'Error de conexión con el servidor';
+    } else if (error.error?.error) {
+      msg = error.error.error;
+    } else if (error.message) {
+      msg = error.message;
     }
-
-    this.showToast(errorMessage, 'danger');
+    this.showToast(msg, 'danger');
     this.resetState();
   }
 
   private showToast(message: string, color: string = 'primary'): void {
     this.toastMessage = message;
     this.toastColor = color;
-
-    // Limpiar el mensaje después de 4 segundos
-    setTimeout(() => {
-      this.toastMessage = '';
-    }, 4000);
+    setTimeout(() => this.toastMessage = '', 4000);
   }
 
   private resetState(): void {
     this.downloading = false;
     this.downloadProgress = 0;
-    this.videoUrl = '';
-
     if (this.downloadSubscription) {
       this.downloadSubscription.unsubscribe();
     }
@@ -154,7 +150,6 @@ export class HomePage {
   toggleTheme(): void {
     this.isDarkMode = !this.isDarkMode;
     document.body.classList.toggle('ion-theme-dark', this.isDarkMode);
-
     const root = document.documentElement;
     root.style.setProperty('--ion-background-color', this.isDarkMode ? '#121212' : '#ffffff');
     root.style.setProperty('--ion-text-color', this.isDarkMode ? '#ffffff' : '#000000');
