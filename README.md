@@ -1,10 +1,10 @@
-# 🎬 MediaDrop - Plataforma de Descarga de Contenido Multimedia
+# MediaDrop - Plataforma de Descarga de Contenido Multimedia
 
 > **Aplicación híbrida desarrollada con Ionic + Angular que permite descargar contenido multimedia en formato MP3 o MP4 desde múltiples plataformas mediante una interfaz intuitiva, validación inteligente de enlaces y procesamiento mediante un servidor backend.**
 
 ---
 
-# 📌 Tabla de Contenidos
+# Tabla de Contenidos
 
 - [Acerca del Proyecto](#-acerca-del-proyecto)
 - [Objetivo](#-objetivo)
@@ -20,7 +20,7 @@
 
 ---
 
-# 📖 Acerca del Proyecto
+# Acerca del Proyecto
 
 **MediaDrop** es una aplicación desarrollada como proyecto personal cuyo objetivo es simplificar la descarga de contenido multimedia desde diversas plataformas de streaming y redes sociales mediante una interfaz moderna, rápida e intuitiva.
 
@@ -30,7 +30,7 @@ El proyecto fue desarrollado utilizando una arquitectura cliente-servidor, separ
 
 ---
 
-# 🎯 Objetivo
+# Objetivo
 
 MediaDrop busca centralizar la descarga de contenido multimedia desde múltiples plataformas en una única aplicación, ofreciendo una experiencia simple y rápida para el usuario mediante:
 
@@ -41,9 +41,9 @@ MediaDrop busca centralizar la descarga de contenido multimedia desde múltiples
 
 ---
 
-# ✨ Características Principales
+# Características Principales
 
-## 📥 Descarga Multimedia
+## Descarga Multimedia
 
 - Descarga de videos en formato **MP4**.
 - Descarga de audio en formato **MP3**.
@@ -52,13 +52,13 @@ MediaDrop busca centralizar la descarga de contenido multimedia desde múltiples
 
 ---
 
-## 🔍 Validación Inteligente
+## Validación Inteligente
 
 Antes de iniciar la descarga, la aplicación verifica automáticamente que la URL corresponda a una plataforma soportada mediante expresiones regulares (Regex), evitando solicitudes inválidas y mejorando la experiencia del usuario.
 
 ---
 
-## 🌐 Soporte Multiplataforma
+## Soporte Multiplataforma
 
 MediaDrop fue diseñado para funcionar sobre una única base de código utilizando **Ionic Framework**, permitiendo su ejecución en:
 
@@ -68,7 +68,7 @@ MediaDrop fue diseñado para funcionar sobre una única base de código utilizan
 
 ---
 
-## ⚡ Arquitectura Cliente-Servidor
+## Arquitectura Cliente-Servidor
 
 La aplicación separa completamente la interfaz gráfica del procesamiento de descargas.
 
@@ -76,7 +76,7 @@ El frontend envía una solicitud HTTP al servidor, quien procesa la URL utilizan
 
 ---
 
-#📸 Capturas de Pantalla
+# Capturas de Pantalla
 
 <p align="center">
   <img src="Imagenes/Mediadrop1.png" width="300">
@@ -87,21 +87,21 @@ El frontend envía una solicitud HTTP al servidor, quien procesa la URL utilizan
 
 ---
 
-# 🌎 Plataformas Compatibles
+# Plataformas Compatibles
 
 Actualmente MediaDrop permite descargar contenido desde:
 
-- ▶️ YouTube
-- 📸 Instagram
-- 🎮 Twitch
-- 📘 Facebook
-- 🎵 TikTok
+- YouTube
+- Instagram
+- Twitch
+- Facebook
+- TikTok
 
 La arquitectura permite incorporar nuevas plataformas con modificaciones mínimas.
 
 ---
 
-# 🏗 Arquitectura del Sistema
+# Arquitectura del Sistema
 
 ```text
                 Usuario
@@ -130,7 +130,7 @@ La arquitectura permite incorporar nuevas plataformas con modificaciones mínima
 
 ---
 
-# 🛠 Tecnologías Utilizadas
+# Tecnologías Utilizadas
 
 ## Frontend
 
@@ -171,7 +171,7 @@ La arquitectura permite incorporar nuevas plataformas con modificaciones mínima
 
 ---
 
-# 🔄 Flujo de Descarga
+# Flujo de Descarga
 
 1. El usuario ingresa la URL del contenido.
 
@@ -194,7 +194,7 @@ La arquitectura permite incorporar nuevas plataformas con modificaciones mínima
 
 ---
 
-# 📁 Estructura del Proyecto
+# Estructura del Proyecto
 
 ```text
 MediaDrop
@@ -217,7 +217,7 @@ MediaDrop
 
 ---
 
-# 🚀 Instalación
+# Instalación
 
 ## Clonar el repositorio
 
@@ -243,7 +243,7 @@ El backend debe iniciarse de forma independiente para habilitar el procesamiento
 
 ---
 
-# 📈 Posibles Mejoras Futuras
+# Posibles Mejoras Futuras
 
 - Descarga de listas de reproducción.
 - Historial de descargas.
@@ -257,7 +257,7 @@ El backend debe iniciarse de forma independiente para habilitar el procesamiento
 
 ---
 
-# 👨‍💻 Autor
+# Autor
 
 **Leonel Vittorio González Escalona**
 
