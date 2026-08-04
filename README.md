@@ -79,10 +79,10 @@ El frontend envía una solicitud HTTP al servidor, quien procesa la URL utilizan
 #📸 Capturas de Pantalla
 
 <p align="center">
-  <img src="Imagenes/Mediadrop1.png" width="850">
-  <img src="Imagenes/Mediadrop2.png" width="850">
-  <img src="Imagenes/Mediadrop3.png" width="850">
-  <img src="Imagenes/Mediadrop4.png" width="850">
+  <img src="Imagenes/Mediadrop1.png" width="450">
+  <img src="Imagenes/Mediadrop2.png" width="450">
+  <img src="Imagenes/Mediadrop3.png" width="450">
+  <img src="Imagenes/Mediadrop4.png" width="450">
 </p>
 
 ---
